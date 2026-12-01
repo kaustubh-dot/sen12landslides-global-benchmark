@@ -2,7 +2,7 @@
 
 ## Recompute the reported results
 
-`python3 scripts/validate_results.py` checks the retained numerical evidence using the standard library. It verifies all 83 successful runs, the one retained failure, regional/global confusion and support totals, architecture aggregate metrics, checkpoint records, and paired seed differences.
+`python3 scripts/validate_results.py` checks the retained numerical evidence using the standard library. It verifies all 83 successful runs, the one retained failure, regional/global confusion and support totals, pooled and macro seed summaries, checkpoint records, paired differences, reported rankings, and the proposed hybrid's analytic counts. It also reconciles all 4,988 dataset integrity records with the split and inventory tables and checks the historical FP32 metric summaries.
 
 `python3 paper/build_assets.py` rebuilds six LaTeX table fragments and nine figures from the result CSVs and three retained qualitative examples. Install NumPy, pandas, Matplotlib, and Pillow for this step. Vector PDFs are used in the paper; SVG and 300 dpi PNG exports are also produced locally.
 

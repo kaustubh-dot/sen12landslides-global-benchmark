@@ -7,6 +7,12 @@
 \usepackage{cite}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Temporal Attention for Landslide Segmentation: A Study of U-TAE Accuracy and Efficiency},
+  pdfauthor={Kaustubh Rajesh Upadhya},
+  pdfsubject={B.Tech. Project Report},
+  pdfkeywords={landslide segmentation, Sentinel-2, U-TAE, temporal attention, partial convolution}
+}
 \graphicspath{{figures/}}
 \setlength{\emergencystretch}{1.2em}
 \setcounter{dbltopnumber}{3}
@@ -33,7 +39,8 @@ Mentor: Dr Sumanta Chandra Mishra Sharma\\December 2026}}
 \maketitle
 
 \begin{abstract}
-Satellite image time series provide repeated observations of landslide-affected terrain, but dense temporal segmentation can require substantial computation and remains sensitive to regional variation. This work studies the accuracy and computational cost of U-Net with Temporal Attention Encoder (U-TAE) on the Sentinel-2 and digital elevation model subset of Sen12Landslides. The fixed benchmark contains 4,988 patches from 13 inventories, divided into 3,192 training, 798 validation, and 998 test patches. We tested 25 new architectural variants against a freshly trained U-TAE control, then evaluated two separately identified numerical-stabilization configurations. The resulting 28 configurations have 83 successful validation-selected checkpoint evaluations; one original eight-head run failed numerically and is retained as an incomplete outcome. The selected accuracy configuration, spatial bottleneck attention, achieves 48.105\% $\pm$ 0.879\% test intersection over union (IoU), compared with 47.447\% $\pm$ 0.847\% for the matched control. Its equal-inventory mean IoU is 44.715\%, also the highest in the complete cohort. A partial-convolution encoder reaches 47.780\% $\pm$ 0.531\% IoU with 47.4\% fewer counted forward FLOPs and 8.5\% lower synthetic inference latency. We describe the selected model's spatial encoder, learned-query temporal aggregation, attention-weighted skips, and four-head spatial attention block in detail. The next objective is to combine the partial-convolution encoder with attention immediately before the decoder. This hybrid remains untrained; its proposed evaluation separates architectural benefit, arithmetic reduction, and measured execution cost. All reported variability is sample standard deviation across training seeds on one fixed split.
+We investigate where additional capacity and reduced computation are useful in U-Net with Temporal Attention Encoder (U-TAE) for landslide segmentation. The experiments use the Sentinel-2 and digital elevation model subset of Sen12Landslides: 4,988 patches from 13 inventories, with a fixed 3,192/798/998 training/validation/test split. We test 25 new architectural variants against a freshly trained control and evaluate two supplemental numerical-stabilization configurations. The combined study contains 28 configurations and 83 validation-selected checkpoint evaluations; one original eight-head trial fails numerically. Spatial attention after temporal pooling gives the highest complete-cohort mean test intersection over union (IoU), 48.105\% $\pm$ 0.879\%, compared with 47.447\% $\pm$ 0.847\% for the control. Its equal-inventory IoU is also highest, at 44.715\%. A partial-convolution encoder reaches 47.780\% $\pm$ 0.531\% IoU with 47.4\% fewer counted forward FLOPs and 8.5\% lower synthetic inference latency. We examine the selected model's spatial encoder, learned-query temporal pooling, attention-weighted skips, and four-head spatial bottleneck block. The next objective is to combine the partial encoder with spatial attention immediately before the decoder. That hybrid remains untrained. Results describe three-seed variation on one explored split; they do not establish performance on unseen inventories.
+
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -42,19 +49,13 @@ landslide segmentation, satellite image time series, Sentinel-2, U-TAE, temporal
 
 \section{Introduction}
 \label{sec:introduction}
-Landslide detection from satellite imagery requires a model to separate disturbed ground from visually similar surfaces across different terrain, vegetation, and acquisition conditions. Repeated observations offer evidence that a single image cannot provide. However, the usefulness of individual observations varies, and a network must preserve small spatial structures while integrating information across time. The computational burden also increases when high-resolution feature extraction is repeated for every observation.
+Landslide segmentation from satellite imagery must distinguish disturbed ground from similar surfaces while preserving small and irregular boundaries. A time series provides repeated views of the terrain, but extracting high-resolution features for every observation increases computation. The architecture must decide how to integrate those observations and where to spend its spatial modeling capacity.
 
-Sen12Landslides provides a public basis for studying these questions through optical imagery, radar observations, elevation data, and landslide annotations \cite{sen12}. We use its harmonized Sentinel-2 landslide-detection task with an existing digital elevation model (DEM). The experimental input is a sequence of 15 observations with ten optical bands and one repeated DEM channel. The target is a binary segmentation mask for a $128\times128$ patch. This setting concerns mapped landslide detection from an observed sequence. The experiments do not evaluate forecasting of a future slope failure or a calibrated early-warning system.
+Sen12Landslides provides optical imagery, radar observations, elevation data, and landslide annotations for this problem \cite{sen12}. We study its harmonized Sentinel-2 detection task using 15 observations, ten optical bands, and one repeated digital elevation model (DEM) channel per patch. The target is a binary $128\times128$ segmentation mask. Our initial comparison of ConvGRU, U-ConvLSTM, 3D U-Net, and U-TAE found the highest average IoU, F1, and average precision (AP) with U-TAE, including after a separate continuation study. This motivated a controlled investigation of its encoder, temporal pooling, skip fusion, and decoder.
 
-Our initial comparison evaluated ConvGRU, U-ConvLSTM, 3D U-Net, and U-TAE under a shared split and three training seeds. U-TAE gave the highest average IoU, F1 score, and average precision (AP), including after a separate continuation experiment. Its design combines a shared spatial encoder with lightweight temporal pooling and attention-guided U-Net skips. This result motivated a closer architectural study. The practical question is which parts of this particular implementation need their current capacity, and where additional modeling effort produces a useful accuracy change.
+The principal experiment compares 25 new variants with a freshly trained U-TAE control under common inputs, optimization settings, and paired training seeds. A new control is necessary because the later workflow fixes sample-wise randomization and performs loss reductions in full precision. Two supplemental configurations address temporal-attention overflow and head count. Every configuration, including the original eight-head model with one failed trial, is retained in the results.
 
-The study therefore addresses three questions. First, how do controlled changes to temporal aggregation, spatial context, skip fusion, and normalization affect held-out segmentation? Second, can the expensive early encoder operations be reduced while retaining comparable accuracy? Third, which combination is sufficiently supported to guide the next architecture? These questions require a matched control. The historical U-TAE score alone cannot isolate a variant's effect because the later workflow changes sample-wise randomization and executes loss reductions in full precision.
-
-We compare 25 new U-TAE variants with a freshly trained control using the same inputs, optimizer, loss, physical batch, epoch budget, and three seeds. Two supplemental configurations change only the arithmetic order in temporal attention and its head count. We preserve their identities because one original eight-head trial failed with FP16 overflow. The main comparison includes 27 configurations with three completed seeds. The remaining original configuration has two evaluable checkpoints and is reported descriptively.
-
-The spatial attention variant, \model{context\_attention}, has the highest mean test IoU, 48.105\%. It adds attention after temporal pooling and before decoding. The efficient \model{early\_partial} configuration reaches 47.780\%, while reducing counted forward arithmetic from 47.414 to 24.953 GFLOPs. The two changes act at different stages and preserve the same bottleneck dimensions. They provide a concrete basis for the proposed hybrid, although their separate gains do not establish the performance of their combination.
-
-The contributions of this project are a complete measured comparison of the architecture cohort, an implementation-level account of the selected model, and an evidence-based design for the next experiment. The report also examines regional variation, seed dependence, numerical failures, and the gap between arithmetic savings and measured latency. Code, result tables, and report sources are available at \url{https://github.com/kaustubh-dot/sen12landslides-global-benchmark}.
+The study identifies two components for further work. Spatial attention after temporal pooling has the highest mean test IoU, while partial convolution removes arithmetic from repeated early-encoder operations with a smaller observed latency reduction. We describe the selected attention model at the level of tensor shapes and operations, examine seed and inventory variation, and specify a future architecture combining the two components. Their separate results motivate that experiment; the combination has no measured performance yet. Code, numerical results, and report sources are available at \url{https://github.com/kaustubh-dot/sen12landslides-global-benchmark}.
 
 \section{Related work}
 \label{sec:related}
@@ -86,7 +87,7 @@ For a batch of patches, the model input is
  X\in\R^{B\times T\times C\times H\times W},\quad
  (T,C,H,W)=(15,11,128,128).
 \end{equation}
-Ten channels contain Sentinel-2 optical bands, and one contains the static DEM repeated across all dates. Each pixel corresponds to 10 m ground sampling distance. A patch therefore spans approximately $1.28\times1.28$ km. The target $Y\in\{0,1\}^{B\times1\times128\times128}$ marks landslide pixels. The network returns one logit per pixel; a sigmoid produces a probability.
+Ten channels contain Sentinel-2 optical bands, and one contains the static DEM repeated across all dates. All channels are represented on a resampled 10 m grid. This grid spacing is distinct from the native resolution of the individual optical bands and DEM. A patch therefore spans approximately $1.28\times1.28$ km. The target $Y\in\{0,1\}^{B\times1\times128\times128}$ marks landslide pixels. The network returns one logit per pixel; a sigmoid produces a probability.
 
 The image-only architecture study excludes acquisition dates, scene-classification labels, event timestamps, region identifiers, and labels from the input. These restrictions keep the variants comparable. The separate-terrain variant changes how the existing DEM is processed, but receives no additional data. Fifteen complete observations are used throughout, and no temporal padding mask is passed to the temporal encoder.
 
@@ -135,7 +136,7 @@ The project contains three completed experimental stages with different purposes
 
 The initial benchmark uses seeds 42, 123, and 777. U-TAE and 3D U-Net reached the 75-epoch limit for all seeds. ConvGRU stopped early after 37, 65, and 46 complete epochs. U-ConvLSTM stopped after 26, 36, and 36 complete epochs with non-finite training logits; its earlier best checkpoints were still evaluable. Those checkpoint results remain valid observations, but do not represent three successfully completed training schedules.
 
-U-ConvLSTM also required physical batch size eight with two gradient accumulation steps. Its effective batch was 16, but the physical batch changed normalization statistics. The other original models used physical batch 16. This deviation and the numerical failures limit a clean causal interpretation of their initial ranking.
+U-ConvLSTM also required physical batch size eight with two gradient accumulation steps. Its effective batch was 16, but a smaller physical batch can change normalization statistics. The other original models used physical batch 16. This deviation and the numerical failures limit a clean causal interpretation of their initial ranking.
 
 The continuation study starts from saved best checkpoints because original final-state checkpoints were unavailable. These are full-state forks from earlier best epochs, with at most 75 additional epochs under the documented stopping rules. They are not exact resumes from the original 75-epoch endpoint. U-TAE and 3D U-Net reached early stopping. U-ConvLSTM failed again in FP16; separately labeled BF16 continuations then completed with early stopping after 39, 48, and 61 additional epochs. Original and continued checkpoints were subsequently evaluated under matched FP32 inference.
 
@@ -154,11 +155,11 @@ Model & Original IoU & Final IoU & Final F1 & Final AP \\
 
 Table~\ref{tab:historical} shows that U-TAE remains the strongest of the four final configurations by mean IoU, F1, and AP. Its final mean IoU is 47.60\%, compared with 45.59\% for stabilized U-ConvLSTM. This supports studying U-TAE further on this split. It does not isolate attention as the cause of its advantage.
 
-\subsection{How many new architectures were tested?}
+\subsection{Architecture cohort}
 \label{sec:count}
 The principal architecture study tested \emph{25 new variants plus one matched U-TAE control}, giving 26 original configurations. Each was assigned three seeds, for 78 planned original training trials. One trial, the original eight-head temporal attention model at seed 777, failed numerically. Consequently, 77 original validation-selected checkpoints were evaluated.
 
-The supplemental numerical study evaluated two additional configurations, labeled \model{stabilized16} and \model{stabilized8}, with three completed seeds each. These six trials bring the combined accounting to \emph{28 configurations, 84 planned trials, and 83 successful checkpoint evaluations}. There are 27 configurations with complete three-seed evidence and one with two-seed evidence. The phrase ``27 new configurations'' includes the 25 architectural interventions and the two supplemental stabilized configurations; the original control makes the total 28. The stabilized variants change arithmetic order, and should not be interpreted as two entirely new model families.
+The supplemental numerical study evaluated two additional configurations, labeled \model{stabilized16} and \model{stabilized8}, with three completed seeds each. These six trials bring the combined accounting to \emph{28 configurations, 84 planned trials, and 83 successful checkpoint evaluations}. There are 27 configurations with complete three-seed evidence and one with two-seed evidence. The supplemental models are numerical configurations within the same family; the count of new original architectural variants is 25.
 
 \begin{table}[t]
 \caption{Architecture-study accounting. The single failed trial is retained in the original eight-head cohort.}
@@ -303,14 +304,12 @@ The decoder upsamples the collapsed bottleneck through $32\times32$, $64\times64
 
 The output head has consequences for interpretation. Removing its BatchNorm changes the distribution of logits and may affect calibration at a fixed threshold. A resulting IoU difference cannot automatically be attributed to spatial representation. The tested \model{head\_no\_batchnorm} intervention isolates this operation while keeping the rest of the backbone fixed.
 
-\subsection{Temporal information the implementation does not encode}
-The inspected upstream adaptation does not add acquisition-date encodings, and the training wrapper forwards only image tensors. A retained implementation audit found unchanged outputs when only dates were changed. Permuting the image sequence changed logits by approximately $1.05\times10^{-5}$ at maximum on its saved FP32 fixture, consistent with reduction-order effects. Architecturally, the date-free control behaves as a content-dependent set aggregator in evaluation mode, apart from floating-point rounding.
-
-This observation constrains the explanation of its accuracy. The control can select useful observations at a location, but it does not explicitly model elapsed intervals or change direction. The temporal-convolution intervention introduces dependence on ordinal neighbors in the sorted sequence, although it still lacks physical acquisition gaps. Neither the selected spatial attention model nor the proposed efficient hybrid adds temporal date information by itself.
+\subsection{Temporal order and acquisition dates}
+The wrapper forwards only image tensors, and acquisition-date positional addition is disabled in the inspected upstream adaptation. The date-free control is therefore a content-dependent set aggregator in evaluation mode: a common permutation of the observations leaves its mathematical output unchanged, subject to floating-point reduction order. It can weight observations by their content, but cannot distinguish their order or elapsed intervals. The temporal-convolution variant introduces dependence on ordinal neighbors in the sorted sequence. Neither the selected spatial block nor the proposed hybrid supplies physical acquisition gaps.
 
 \section{Architecture search and brief findings}
 \label{sec:search}
-The original catalog covers six practical intervention areas: skip aggregation, temporal pooling and mixing, spatial context, early-encoder computation, decoder structure, and terrain or output processing. All interventions preserve the fixed image-only input. Table~\ref{tab:all} reports every measured configuration, including both supplemental stabilized models. Appendix~\ref{app:catalog} states the change and a brief interpretation for each original variant.
+The original catalog covers six practical intervention areas: skip aggregation, temporal pooling and mixing, spatial context, early-encoder computation, decoder structure, and terrain or output processing. All interventions preserve the fixed image-only input. Table~\ref{tab:all} reports every measured configuration, including both supplemental stabilized models. Appendix~\ref{app:catalog} specifies each original intervention.
 
 \begin{table*}[t]
 \caption{Complete architecture results. IoU is mean $\pm$ sample SD in percent; AP is mean percent. Differences are paired IoU changes from the original matched control in percentage points. Parameters are millions; GFLOPs and latency use the protocol in Section~\ref{sec:protocol}. All rows have three seeds except the descriptive original eight-head result ($\dagger$), which has only seeds 42 and 123; its difference uses that same two-seed control subset. Stabilized configurations remain separate from the originals.}
@@ -327,19 +326,19 @@ Configuration & Seeds & IoU (\%) & $\Delta$ IoU & AP (\%) & Params (M) & GFLOPs 
 \end{table*}
 
 \subsection{Temporal selection and skip aggregation}
-Replacing attention-weighted skips with uniform temporal means reduces IoU from 47.447\% to 45.426\%. Averaging the temporal masks across heads yields 45.900\%. Removing learned temporal selection at both bottleneck and skips gives 45.663\%, while replacing it with temporal mean and standard-deviation summaries gives 45.341\%. These comparisons support retaining the tested learned, head-specific temporal weighting on this split. They do not establish what individual attention maps represent physically.
+Replacing attention-weighted skips with uniform temporal means reduces IoU from 47.447\% to 45.426\%. Averaging the temporal masks across heads yields 45.900\%. Removing learned temporal selection at both bottleneck and skips gives 45.663\%, while replacing it with temporal mean and standard-deviation summaries gives 45.341\%. These comparisons favor retaining learned, head-specific temporal weighting in the current model.
 
-Finer residual attention at the $32\times32$ skip gives 47.355\%, slightly below the control. A shared-logit capacity control gives 47.012\%. Two learned summaries per head give 47.265\%. The results do not support increasing temporal summary or skip-attention complexity under this budget. They also do not prove that all fine-scale or multiple-summary designs are ineffective; each number belongs to one declared implementation.
+Finer residual attention at the $32\times32$ skip gives 47.355\%, slightly below the control. A shared-logit capacity control gives 47.012\%. Two learned summaries per head give 47.265\%. None of these three variants improves the mean result under this budget.
 
 A depthwise temporal kernel of size three followed by pointwise mixing gives 47.287\%. The kernel-one capacity control gives 47.449\%. Because the temporal-neighbor version does not exceed its pointwise counterpart, this experiment provides no positive evidence that its local ordered temporal mixing helps. Correct elapsed-time modeling remains a separate question.
 
 \subsection{Spatial context and gating}
 The spatial attention configuration reaches 48.105\% and the residual $3\times3$ depthwise context block reaches 47.997\%. Both have higher mean IoU than the matched control. Increasing the depthwise kernel to $7\times7$ yields 47.120\%, and parallel dilated context yields 46.843\%. Additional spatial extent or multiple dilation branches therefore do not show a consistent gain.
 
-The decoder-conditioned gate at the $32\times32$ skip reaches 47.688\%. The identity-initialized channel gate reaches 47.439\%, essentially matching the control in mean IoU. A successful small spatial-context block and an unsuccessful larger one indicate that parameter addition alone is an incomplete explanation. They still do not isolate the selected attention block's positional term, normalization, or feed-forward capacity.
+The decoder-conditioned gate at the $32\times32$ skip reaches 47.688\%. The identity-initialized channel gate reaches 47.439\%, essentially matching the control in mean IoU. The contrasting context results motivate examining the selected block's operations in detail.
 
 \subsection{Encoder and decoder efficiency}
-The three early-encoder interventions produce distinct tradeoffs. Narrowing early widths gives 46.451\% IoU with 16.853 GFLOPs and 5.734 ms synthetic latency. Replacing the selected dense layers with depthwise and pointwise convolutions gives 47.443\%, 23.679 GFLOPs, and 11.205 ms. Partial spatial convolution gives 47.780\%, 24.953 GFLOPs, and 10.913 ms. The narrow model is much faster but loses about 1.00 pp IoU; the partial model offers the most attractive observed balance among these three when preserving the original widths is desired.
+The three early-encoder interventions produce distinct tradeoffs. Narrowing early widths gives 46.451\% IoU with 16.853 GFLOPs and 5.734 ms synthetic latency. Replacing the selected dense layers with depthwise and pointwise convolutions gives 47.443\%, 23.679 GFLOPs, and 11.205 ms. Partial spatial convolution gives 47.780\%, 24.953 GFLOPs, and 10.913 ms. The narrow model is much faster but loses about 1.00 pp IoU; the partial model preserves the original widths and has the highest mean IoU of these three encoder variants.
 
 Narrowing decoder widths produces 47.343\% with 46.130 GFLOPs. Bilinear upsampling with pointwise projection produces 46.585\% with 47.212 GFLOPs. These changes reduce parameters more than whole-sequence arithmetic because the repeated encoder remains dominant. Replacing decoder BatchNorm with GroupNorm yields 46.354\%. The result does not support assuming that a normalization choice beneficial in the encoder will also help the decoder.
 
@@ -355,7 +354,7 @@ The original temporal score calculation first forms $qK^\top$ and then divides b
 \quad\text{in place of}\quad
 \left(qK^\top\right)/2.
 \end{equation}
-The expressions are algebraically equivalent over real numbers. In FP16, the unscaled intermediate may overflow before the later division. Query prescaling reduces that intermediate magnitude in the reproduced failure. It adds no parameter, clipping operation, or full-precision fallback. It is a targeted correction for the tested case, not a proof that arbitrary inputs cannot overflow.
+The expressions are algebraically equivalent over real numbers. In FP16, the unscaled intermediate may overflow before the later division. Query prescaling reduces that intermediate magnitude in the reproduced failure. It adds no parameter, clipping operation, or full-precision fallback. Its demonstrated scope is the reproduced failure; larger intermediates could still overflow.
 
 All six supplemental runs completed. Stabilized16 reaches 47.367\% $\pm$ 0.966\% IoU and stabilized8 reaches 46.842\% $\pm$ 0.646\%. Their mean difference is approximately $-0.524$ pp for eight heads. Individual paired differences are $-2.383$, $+0.474$, and $+0.335$ pp, again showing seed dependence. Halving heads reduces only 8,256 parameters, about 0.77\%, and 0.13\% of counted whole-model arithmetic. The projected temporal width and spatial encoder remain unchanged.
 
@@ -367,8 +366,8 @@ All six supplemental runs completed. Stabilized16 reaches 47.367\% $\pm$ 0.966\%
 
 \section{Selected architecture: spatial bottleneck attention}
 \label{sec:selected}
-\subsection{Why this configuration receives detailed study}
-We select \model{context\_attention} for detailed accuracy analysis because it has the highest pooled mean test IoU among the complete configurations, at 48.105\%, and the highest equal-inventory IoU, at 44.715\%. The $3\times3$ context model remains an important comparator because it has the highest mean AP, 69.941\%, with a much smaller parameter increment. The partial encoder is selected as the efficiency component for future work. These choices reflect different objectives and should not be compressed into one universal ranking.
+\subsection{Selection basis and placement}
+We select \model{context\_attention} for detailed accuracy analysis because it has the highest pooled mean test IoU among the complete configurations, at 48.105\%, and the highest equal-inventory IoU, at 44.715\%. The $3\times3$ context model remains an important comparator because it has the highest mean AP, 69.941\%, with a much smaller parameter increment. The partial encoder is selected as the efficiency component for future work. We use IoU to select the accuracy configuration and retain AP and cost as separate objectives.
 
 Figure~\ref{fig:architecture} shows the complete selected model. Its spatial encoder, temporal L-TAE, temporal masks, decoder, and output head follow the matched control. The additional module receives the temporally pooled $B\times128\times16\times16$ representation. It introduces interactions between spatial locations after all 15 dates have already been collapsed.
 
@@ -403,16 +402,16 @@ A=\softmax_{\mathrm{space}}\left(\frac{QK^\top}{\sqrt{32}}\right)
 \end{equation}
 Unlike the learned-query temporal pooling, this operation creates a full pairwise attention matrix across the 256 bottleneck locations. Each query location can combine value information from any location in the patch. Head outputs are concatenated to width 128 and projected:
 \begin{equation}
-Z_1=Z_0+W^O\operatorname{Concat}_{j=1}^{4}(A_jV_j)+b^O.
+Z_1=Z_0+\operatorname{Concat}_{j=1}^{4}(A_jV_j)W_O+b_O.
 \end{equation}
 The model then applies a pre-normalized feed-forward branch:
 \begin{equation}
-Z_2=Z_1+W_2\operatorname{GELU}\!\left(W_1\LN(Z_1)+b_1\right)+b_2,
+Z_2=Z_1+\operatorname{GELU}\!\left(\LN(Z_1)W_1+b_1\right)W_2+b_2,
 \end{equation}
-where $W_1$ expands 128 channels to 256 and $W_2$ projects back to 128. The output is reshaped to $B\times128\times16\times16$. The implemented spatial block adds no attention dropout; the existing temporal dropout remains part of the backbone.
+where $W_O\in\R^{128\times128}$, $W_1\in\R^{128\times256}$, and $W_2\in\R^{256\times128}$ act on row-wise token features; biases broadcast over tokens. The output is reshaped to $B\times128\times16\times16$. The implemented spatial block adds no attention dropout; the existing temporal dropout remains part of the backbone.
 
 \subsection{Residual handling and decoder interface}
-The outer U-TAE variant wrapper already adds the context module's output to the pooled feature map. The spatial module therefore returns the difference between its refined tokens and its input tokens. The wrapper's single residual addition reconstructs $Z_2$ exactly. Adding a second copy of the input at this boundary would change the architecture and is avoided by the implementation.
+The outer U-TAE variant wrapper already adds the context module's output to the pooled feature map. The spatial module therefore returns the difference between its refined tokens and its input tokens. Algebraically, the wrapper's single residual addition yields $Z_2$, with no second copy of the input at this boundary.
 
 The context block preserves the bottleneck shape and does not modify the temporal masks used to pool the encoder skips. The first decoder block receives the spatially refined bottleneck and the original attention-aggregated $32\times32$ skip. The later decoder blocks receive the corresponding $64\times64$ and $128\times128$ skips. This interface explains why the block can be combined prospectively with an encoder modification that preserves the same channel widths.
 
@@ -443,10 +442,10 @@ The complete selected model has 1,205,475 trainable parameters, an increase of 1
 
 The spatial attention block does not operate on the 15-date high-resolution tensor. Its cost is paid once per sequence after temporal reduction. This placement is the design feature we intend to preserve in the hybrid.
 
-\subsection{What the gain can and cannot explain}
+\subsection{Interpretation of the added block}
 The result is consistent with the hypothesis that nonlocal spatial context helps separate landslide scars from similar surfaces. However, the experiment changes spatial attention, fixed position features, LayerNorm, and feed-forward capacity together. It cannot identify which of those components causes the measured difference. The $3\times3$ context model is a useful lower-cost comparison, but it is not parameter matched to the selected block.
 
-The new module also cannot recover temporal order that the original date-free pooling has already removed. It refines spatial relationships in the aggregated feature map. Claims about better event timing, explicit pre-event versus post-event reasoning, or learned cloud rejection would require targeted measurements that are absent from the present study.
+The new module refines spatial relationships in the aggregated map. It receives no temporal axis, so its result provides no evidence of improved event timing or pre-event versus post-event reasoning.
 
 \section{Quantitative and qualitative results}
 \label{sec:results}
@@ -548,15 +547,15 @@ Figure~\ref{fig:regions} presents the absolute regional scores and paired mean d
 \subsection{Accuracy, arithmetic, and measured latency}
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{accuracy_cost.pdf}
-\caption{Accuracy against counted arithmetic and common-reference synthetic latency. Gray points are other complete three-seed configurations. Highlighted points are the control and principal candidates. The partial encoder saves 47.4\% of counted FLOPs but 8.5\% of measured latency. Different operator costs and memory behavior prevent arithmetic reduction from translating directly into equal latency reduction.}
+\caption{Accuracy against counted arithmetic and common-reference synthetic latency. Gray points are other complete three-seed configurations. Highlighted points are the control and principal candidates. The partial encoder saves 47.4\% of counted FLOPs but 8.5\% of measured latency. The two measured reductions are not proportional; this experiment does not isolate the hardware factors responsible for the difference.}
 \label{fig:cost}
 \end{figure*}
 
-The control requires 47.414 counted GFLOPs per full sequence. The partial encoder reduces this to 24.953 GFLOPs, a 47.371\% reduction, while reducing parameters from 1,072,995 to 981,603. Its synthetic mean latency falls from 11.929 to 10.913 ms, or 8.522\%. Its allocated memory is approximately 0.234 GiB compared with 0.236 GiB for the control. The small allocated-memory change is consistent with preserving feature widths and spatial sizes despite changing the arithmetic inside selected convolutions.
+The control requires 47.414 counted GFLOPs per full sequence. The partial encoder reduces this to 24.953 GFLOPs, a 47.371\% reduction, while reducing parameters from 1,072,995 to 981,603. Its synthetic mean latency falls from 11.929 to 10.913 ms, or 8.522\%. Its allocated memory is approximately 0.234 GiB compared with 0.236 GiB for the control. Feature widths and spatial sizes are preserved, and the measured allocation changes little.
 
 The depthwise encoder uses slightly fewer FLOPs, 23.679 GFLOPs, but has higher measured latency than the partial encoder, 11.205 ms. The narrow encoder uses 16.853 GFLOPs and reaches 5.734 ms, but its mean IoU is 46.451\%. These observations reinforce the need to measure the operators on a target device. Counted FLOPs are useful for explaining where arithmetic changes, and latency is needed to assess execution on the tested hardware.
 
-The reported timing uses one synthetic sequence and a single session per architecture. It omits preprocessing, transfers, and storage. Accordingly, the 8.5\% latency reduction is the supported inference finding. We do not convert it into a claim about training duration, energy consumption, or operational response time. Cross-host training times also have unequal early-stopping and interruption histories.
+The supported execution finding is the synthetic inference difference under the protocol in Section~\ref{sec:protocol}. Cross-host training times have unequal early-stopping and interruption histories and cannot supply a matched training-speed comparison.
 
 \subsection{Fixed qualitative examples}
 Figure~\ref{fig:qualitative} compares the first test-manifest patch in each of Chimanimani, Hiroshima, and Thrissur. The selection rule is based on inventory and manifest order, independently of model gains or losses. It uses seed 42 and displays the eighth observation for each patch. These choices make the figure reproducible without presenting hand-picked largest improvements.
@@ -600,7 +599,7 @@ Ignoring bias and normalization, a dense spatial convolution costs $9C^2$ multip
 \frac{9(rC)^2+C^2}{9C^2}=r^2+\frac{1}{9}
 =\frac{25}{144}\approx0.174.
 \end{equation}
-This explains the large savings at the three modified operators. The whole model saves 47.4\% because many other operations remain unchanged. The measured latency improvement is smaller for the reasons discussed in Section~\ref{sec:results}.
+This explains the large savings at the three modified operators. The whole model saves 47.4\% because many other operations remain unchanged. The smaller measured latency change must be assessed separately from this operator count.
 
 \subsection{Analytic budget and unknown outcomes}
 If the future model composes exactly the tested partial encoder and tested spatial block, with no additional adapters, its registered parameter count is expected to be
@@ -614,44 +613,37 @@ Under the same operator-counting convention, the additive forward-arithmetic est
 \end{equation}
 These are analytic composition estimates, not measurements from a constructed and profiled hybrid. They assume unchanged bottleneck dimensions and exactly the declared modules. The hybrid's accuracy, latency, memory, training stability, and regional behavior are unknown. Separate improvements cannot be added to predict a combined IoU gain.
 
-\subsection{A controlled confirmation experiment}
-The next study should use a factorial comparison with four architecture cells: matched control, partial encoder alone, spatial attention alone, and the combined model. All four should start from scratch with the same paired seeds, augmentation schedule, optimizer, loss, and epoch budget. This design tests whether the combination helps and whether the two interventions interact.
-
-For a metric $m$, an interaction contrast can be written as
+\subsection{Controlled confirmation and success criteria}
+The next experiment will compare four cells: matched control, partial encoder alone, spatial attention alone, and hybrid. Each will start from scratch under the same paired seeds, augmentation schedule, optimizer, loss, and epoch budget. For metric $m$, the per-seed interaction contrast
 \begin{equation}
 I_m=m_{\mathrm{hybrid}}-m_{\mathrm{partial}}
--m_{\mathrm{attention}}+m_{\mathrm{control}}.
+-m_{\mathrm{attention}}+m_{\mathrm{control}}
 \end{equation}
-The contrast must be computed per seed before summarization. A nonzero value would describe how the combined change differs from the sum of the separate changes in that experiment. With a small seed count it would remain an estimate, requiring suitable uncertainty reporting.
+measures departure from additive metric changes. The contrast will be summarized across seeds together with paired differences from the control.
 
-The study should first verify finite forward and backward passes, tensor dimensions, actual parameter counts, and the absence of duplicate residual additions. A bounded mixed-precision pilot should then test attention stability and checkpoint recovery. These checks precede full training; successful CPU execution alone cannot certify GPU mixed-precision behavior.
-
-Because the original temporal score order produced a failure, the new study should predeclare a common arithmetic policy. Applying query prescaling consistently to all four cells would provide a sensible stabilized comparison, but would also define a new matched baseline. The original best scores should not be substituted for those newly trained cells. Learning-rate changes, date inputs, loss changes, and regional balancing should be separate interventions if pursued.
+A common numerical policy must be declared before training. Query prescaling in all four cells would address the reproduced temporal-attention failure while defining a new matched baseline. Historical scores cannot substitute for those retrained cells. Shape checks, actual parameter and operation counts, finite gradients, and a bounded mixed-precision pilot will precede the full comparison.
 
 \begin{table*}[t]
-\caption{Proposed hybrid confirmation plan. This table specifies future work and contains no new experimental result.}
+\caption{Proposed hybrid evaluation. These are planned measurements, not completed results.}
 \label{tab:futureplan}
 \centering\small
-\begin{tabular}{p{.17\textwidth}p{.37\textwidth}p{.38\textwidth}}
+\begin{tabular}{p{.18\textwidth}p{.36\textwidth}p{.38\textwidth}}
 \toprule
-Stage & Fixed comparison or action & Evidence to report \\
+Stage & Controlled comparison & Evidence to report \\
 \midrule
-Implementation & Compose the three partial encoder operators and one post-pooling spatial attention block & Shape trace, exact parameters, counted forward operations, finite gradients \\
-Numerical pilot & Same declared precision and temporal score order in every cell & Finite logits, gradients, attention scores, recovery verification \\
-Matched training & Control, partial only, attention only, hybrid; paired seeds; equal budget & Validation-selected epochs, termination status, all seed metrics \\
-Accuracy analysis & Pooled and equal-inventory metrics; fixed decision rule & IoU, F1, AP, precision, recall, paired differences, interaction contrast \\
-Efficiency analysis & One reference device, common batches and precision, repeated sessions & Latency distribution, throughput, allocated and peak training memory \\
-Confirmation & Fresh geographic holdout or new held-out event collection & Unseen-region performance and explicit separation from explored test data \\
+Implementation & Three partial operators and one post-pooling spatial block & Shapes, exact parameters, forward operations, finite gradients \\
+Numerical pilot & Common precision and temporal score order & Finite logits and attention scores; checkpoint recovery \\
+Matched training & Control, partial, attention, hybrid; paired seeds and equal budget & Selected epochs, termination status, all seed metrics \\
+Accuracy & Pooled and equal-inventory evaluation; fixed threshold & IoU, F1, AP, precision, recall, paired differences and interaction \\
+Execution & Reference device, common batches and precision, repeated sessions & Latency distribution, throughput, allocated and peak training memory \\
+Confirmation & Fresh geographic holdout or new held-out events & Performance separated from the explored test collection \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{Success criteria and later extensions}
-A useful hybrid should retain the intended encoder savings while matching or improving the relevant accuracy objective. Pooled IoU alone is insufficient because the partial model already loses a small amount of equal-inventory IoU. Confirmation should report both objectives and identify inventories where either model degrades. Any equivalence tolerance should be set prospectively and evaluated with adequate replication; the descriptive 0.5 pp tolerance used in exploratory summaries is not proof of statistical equivalence.
+The hybrid should retain the encoder's arithmetic savings while meeting a prospectively defined accuracy target. Both pooled and equal-inventory metrics are necessary because the partial encoder improves the former and reduces the latter in the current results. Any equivalence tolerance must be set before evaluation and supported by sufficient replication. Repeated-session timing at batch one and an operational batch size will establish whether the execution advantage persists; training cost requires a matched epoch budget or time-to-accuracy analysis.
 
-Repeated-session timing at batch one and at an operational batch size would test whether the synthetic latency advantage persists. Training memory and wall time require matched epoch counts or an explicit time-to-accuracy analysis. The present single-GPU timing does not supply either result.
-
-After this architecture comparison, correctly wired acquisition-date encoding and quality-aware temporal weighting are separate priorities. The current models omit physical time gaps and scene-classification information. These additions could address limitations of content-only temporal pooling, but would change the information provided to the model and require their own controls. Geographic holdouts and object-size or boundary-sensitive evaluation would then test whether any benefit extends beyond the current pixel-pooled benchmark.
+A fresh confirmatory holdout is required because the current test outcomes informed component selection. Acquisition-date encoding and quality-aware temporal weighting are later, separate interventions: they change the information supplied to the model. Geographic holdouts and object-size or boundary-sensitive evaluation would also extend the present pixel-pooled assessment.
 
 \section{Limitations and threats to validity}
 \label{sec:limitations}
@@ -684,83 +676,72 @@ We tested 25 new U-TAE architecture variants against a fresh matched control and
 The next architecture will combine the partial encoder with spatial attention after temporal pooling and immediately before decoding. Its performance remains to be measured. A matched four-cell confirmation study, consistent numerical stabilization, repeated hardware timing, and a fresh geographic holdout will determine whether the combination preserves efficiency and improves segmentation beyond the current explored split.
 
 \appendices
-\section{Complete intervention catalog and brief interpretations}
+\section{Definitions of the 25 original variants}
 \label{app:catalog}
-The 25 entries below are the new original variants. The original matched control is defined in Section~\ref{sec:backbone}; the two supplemental stabilized configurations are described in Section~\ref{sec:search}. Reported IoU values are the means from Table~\ref{tab:all}. Each interpretation concerns the declared configuration and current budget.
+Table~\ref{tab:all} contains the numerical result for every configuration; Section~\ref{sec:search} compares the intervention groups. The definitions below specify the 25 new original variants. The matched control is described in Section~\ref{sec:backbone}, and the two supplemental stabilized configurations in Section~\ref{sec:search}.
 
 \subsection{Skip aggregation and temporal representation}
-\model{skip\_mean} replaces learned temporal weighting at the skips with a uniform mean while retaining bottleneck L-TAE. Its 45.426\% IoU is 2.021 pp below the control. Removing learned weighting at fine-scale skip paths is costly in this experiment.
+\model{skip\_mean} replaces learned weighting at the skips with a uniform temporal mean while retaining bottleneck L-TAE.
 
-\model{skip\_headmean} averages temporal masks across heads before applying them to skips. Its 45.900\% IoU is 1.546 pp below the control. Sharing one temporal mask across channel groups loses part of the benefit seen with head-specific aggregation.
+\model{skip\_headmean} averages the temporal masks across heads before applying the shared mask to all skip-channel groups.
 
-\model{fine\_attention32} refines the $32\times32$ skip's temporal logits with a per-head residual projection. It reaches 47.355\%, 0.092 pp below the control. This added local refinement does not produce a higher mean under the tested protocol.
+\model{fine\_attention32} refines the $32\times32$ skip with a zero-initialized $64\rightarrow16$ residual-logit projection, a pre-dropout temporal prior, and attention dropout of 0.1.
 
-\model{fine\_shared32} uses a shared residual temporal logit as a control for the fine attention change. It reaches 47.012\%, a 0.435 pp decrease. Its result does not support the shared refinement either.
+\model{fine\_shared32} uses one shared residual logit, projected from 64 channels, as the capacity control for the fine attention change.
 
-\model{temporal\_dw3} inserts an identity-initialized residual depthwise temporal kernel of size three and pointwise mixing before L-TAE. It reaches 47.287\%, 0.159 pp below the control. Local mixing over ordinal dates provides no measured advantage here.
+\model{temporal\_dw3} inserts a residual depthwise temporal convolution with kernel three, GELU, and a zero-initialized pointwise projection before L-TAE.
 
-\model{temporal\_pointwise} uses a kernel-one capacity control without temporal neighbors. It reaches 47.449\%, a 0.002 pp increase. The near-zero difference should be read as a descriptive tie in the presence of its 1.318 pp seed SD.
+\model{temporal\_pointwise} uses the same residual mixer with kernel one, so it adds capacity without mixing neighboring dates.
 
-\model{two\_summaries} uses two learned queries per temporal head, retaining both summaries for the MLP and averaging masks only for skip aggregation. It reaches 47.265\%, 0.182 pp below the control. Additional summaries do not improve the mean result.
+\model{two\_summaries} uses two learned queries per temporal head. Both value summaries enter the $512\rightarrow128$ MLP; their masks are averaged only for skip aggregation.
 
-\model{uniform\_temporal} removes learned selection at bottleneck and skips, using uniform temporal weights. It reaches 45.663\%, 1.783 pp below the control. This supports keeping learned temporal selection within the present family.
+\model{uniform\_temporal} replaces learned selection at the bottleneck and skips with uniform temporal weights.
 
-\model{temporal\_moments} concatenates temporal mean and standard deviation and uses a $512\rightarrow128$ summary projection. It reaches 45.341\%, 2.106 pp below the control. The extra dispersion statistic does not replace the tested learned attention effectively.
+\model{temporal\_moments} concatenates temporal mean and standard deviation before the $512\rightarrow128$ summary projection and uses mean skip aggregation.
 
 \subsection{Spatial context and gates}
-\model{context\_dw3} adds a residual depthwise $3\times3$ spatial context block, GELU, pointwise projection, and GroupNorm after pooling. It reaches 47.997\% IoU, a 0.550 pp increase, and 69.941\% AP. It is the strongest AP candidate and a useful compact comparator for spatial attention.
+\model{context\_dw3} adds residual depthwise $3\times3$ spatial convolution, GELU, pointwise projection, and four-group GroupNorm after temporal pooling.
 
-\model{context\_dw7} uses the same design with a $7\times7$ depthwise kernel. It reaches 47.120\%, 0.327 pp below the control. Enlarging this kernel does not improve the result over the smaller context block.
+\model{context\_dw7} uses the same block with a $7\times7$ depthwise kernel.
 
-\model{context\_dilated} combines parallel depthwise $3\times3$ branches with dilations one, two, and three, followed by projection and GroupNorm. It reaches 46.843\%, 0.603 pp below the control. The tested multiscale context package does not improve mean IoU.
+\model{context\_dilated} concatenates three depthwise $3\times3$ branches with dilations one, two, and three, then projects 384 channels to 128 and applies GroupNorm.
 
-\model{context\_attention} adds the four-head spatial block analyzed in Section~\ref{sec:selected}. It reaches 48.105\%, a 0.659 pp increase, with 1,205,475 parameters and 47.514 counted GFLOPs. It is the selected accuracy configuration.
+\model{context\_attention} adds the position-aware four-head spatial block detailed in Section~\ref{sec:selected}.
 
-\model{skip\_gate32} uses pooled context and the $32\times32$ skip to predict an identity-initialized spatial gate. It reaches 47.688\%, a 0.241 pp increase. The result is a small positive average with remaining seed variation.
+\model{skip\_gate32} projects the pooled context and $32\times32$ skip to 16 channels, adds them, applies ReLU, and predicts a one-channel gate. A zero-initialized score layer and $2\sigma(\cdot)$ give an initial identity gate.
 
-\model{channel\_gate} applies an identity-initialized ECA-style gate after temporal pooling using a three-weight channel convolution. It reaches 47.439\%, 0.008 pp below the control. The three added parameters yield no useful mean IoU change in this experiment.
+\model{channel\_gate} spatially averages the pooled feature map and applies a three-weight channel convolution. Zero initialization and $2\sigma(\cdot)$ again give an initial identity gate.
 
-\subsection{Encoder, decoder, and other capacity changes}
-\model{early\_width32} narrows encoder widths to $[32,32,64,128]$, preserving the bottleneck and decoder. It reaches 46.451\%, 0.996 pp below the control, with 16.853 GFLOPs and 5.734 ms latency. It provides the largest major arithmetic reduction among the highlighted early encoders at an observable accuracy cost.
+\subsection{Encoder, decoder, and capacity}
+\model{early\_width32} changes encoder widths to $[32,32,64,128]$ while preserving the bottleneck and decoder widths.
 
-\model{early\_depthwise} replaces the second stem convolution and the first down block's two $3\times3$ convolutions with depthwise plus pointwise operators. It reaches 47.443\%, 0.003 pp below the control, with 23.679 GFLOPs. Its 11.205 ms latency demonstrates that halving arithmetic does not halve the measured execution time.
+\model{early\_depthwise} replaces the second stem convolution and the first down block's two $3\times3$ convolutions with depthwise filtering followed by pointwise mixing.
 
-\model{early\_partial} replaces the same three operations with spatial convolution on 16 of 64 channels followed by full pointwise mixing. It reaches 47.780\%, a 0.333 pp increase, with 24.953 GFLOPs and 10.913 ms latency. Its shape-preserving interface makes it the planned efficiency component of the hybrid.
+\model{early\_partial} replaces those same three operations with spatial convolution on 16 of 64 channels followed by full pointwise mixing, as specified in Section~\ref{sec:future}.
 
-\model{decoder\_groupnorm} replaces BatchNorm only within the decoder up blocks with four-group GroupNorm. It reaches 46.354\%, 1.092 pp below the control. The encoder's use of GroupNorm does not predict the outcome of this decoder substitution.
+\model{decoder\_groupnorm} replaces BatchNorm within the decoder up blocks with four-group GroupNorm; the output head is unchanged.
 
-\model{decoder\_bilinear} replaces transposed convolutions with bilinear upsampling and $1\times1$ projection. It reaches 46.585\%, 0.862 pp below the control, with 47.212 GFLOPs. It removes more parameters than whole-model arithmetic.
+\model{decoder\_bilinear} replaces transposed convolutions with bilinear upsampling and $1\times1$ projection.
 
-\model{decoder\_width16} uses decoder widths $[16,16,32,128]$ in the constructor's fine-to-coarse ordering. It reaches 47.343\%, 0.103 pp below the control, with 850,067 parameters and 46.130 GFLOPs. The large parameter reduction corresponds to a modest arithmetic change.
+\model{decoder\_width16} uses widths $[16,16,32,128]$ in the constructor's fine-to-coarse ordering.
 
-\model{terrain\_separate} processes the existing DEM once in a separate spatial branch and adds its projected maps at four scales. It reaches 46.021\%, 1.426 pp below the control. Avoiding DEM repetition does not compensate for the changed representation in this implementation.
+\model{terrain\_separate} encodes the existing DEM once through widths $[8,8,16,32]$ and adds projected maps at the four optical-encoder scales. The optical branch receives ten channels.
 
-\model{ltae\_d128} reduces the temporal projection width from 256 to 128. It reaches 47.040\%, 0.406 pp below the control, with 47.216 GFLOPs. Compressing this relatively inexpensive module gives little whole-model arithmetic benefit.
+\model{ltae\_d128} reduces temporal projection width from 256 to 128.
 
-\model{ltae\_heads8} reduces temporal heads from 16 to eight. Its two completed seeds average 47.066\%; the paired mean difference is $+0.064$ pp against the same two control seeds. Seed 777 failed numerically. This value is excluded from complete-cohort ranking and is not a three-seed improvement claim.
+\model{ltae\_heads8} reduces temporal heads from 16 to eight, which also changes temporal GroupNorm groups and value-channel grouping. Seed 777 failed; its original two-seed result remains separate from the stabilized follow-up.
 
-\model{head\_no\_batchnorm} removes only the final one-channel BatchNorm. It reaches 47.063\%, 0.384 pp below the control. Its two-parameter reduction does not change counted major arithmetic, while its output-distribution change can affect the fixed-threshold score.
+\model{head\_no\_batchnorm} removes only the final one-channel BatchNorm, reducing the trainable count by two.
 
-\section{Reproducibility and evidence map}
+\section{Code, data, and reproducibility}
 \label{app:reproduce}
-\subsection{Source implementation and experiment identities}
-The benchmark is based on upstream Sen12Landslides commit \nolinkurl{590a726d804e9db6b967d0f34e41bbfd8400a1c0} \cite{upstream}. The retained patch disables autograd anomaly debugging; the architecture study uses its own explicit variant implementation. The original full study is identified as \nolinkurl{full_confirm_20261111}, and the supplemental numerical study as \nolinkurl{stable_attention_20261113}. Configuration names alone can be ambiguous: the stabilized study's internal control denotes stabilized16, and its internal eight-head identifier denotes stabilized8.
+The implementation is based on Sen12Landslides commit \nolinkurl{590a726d804e9db6b967d0f34e41bbfd8400a1c0} \cite{upstream}. The original architecture study is identified as \nolinkurl{full_confirm_20261111}, and the supplemental study as \nolinkurl{stable_attention_20261113}. The latter's internal control and eight-head identifiers map to stabilized16 and stabilized8 in this report. Effective module and tensor shapes determine architecture identity when a common saved configuration precedes a factory override.
 
-The public project repository \cite{projectrepo} contains the architecture definitions, common configuration, training and evaluation interfaces, numerical result tables, and editable IEEE report. The repository URL is \url{https://github.com/kaustubh-dot/sen12landslides-global-benchmark}. Original checkpoint hashes and validation-selected epochs are retained in \nolinkurl{results/architecture_study/checkpoints.csv}. Trained weights and complete satellite arrays are acquired separately.
+The public repository \cite{projectrepo} contains all 28 configuration definitions, fresh-run training and evaluation interfaces, CSV results, checkpoint identities, and editable report sources. Original selected epochs, validation IoU, and checkpoint/configuration SHA-256 hashes are retained in \nolinkurl{results/architecture_study/checkpoints.csv}. Trained weights are not distributed; inference from an original run requires the corresponding weights. Satellite arrays are obtained from the dataset provider.
 
-The effective module and checkpoint tensor shapes determine architecture identity. In particular, a saved common base configuration may still contain a 16-head constructor field before a variant factory applies the eight-head override. Auditing query and key shapes avoids interpreting that base field as the final model.
+Per-seed, paired, regional, and macro results, together with all 84 training outcomes, are in \nolinkurl{results/architecture_study/}. Historical cohorts remain under \nolinkurl{results/historical/}; split and integrity records are under \nolinkurl{results/dataset/}. A SHA-256 manifest identifies the public numerical inputs. The recorded environment uses Python 3.12.3, PyTorch 2.6.0 with CUDA 12.4, Lightning 2.6.6, and cuDNN 9.1.0. The dependency lock and pinned upstream revision document the software context.
 
-The recorded baseline environment uses Python 3.12.3, PyTorch 2.6.0 with CUDA 12.4, Lightning 2.6.6, and cuDNN 9.1.0. Synthetic reference timing uses the RTX 4000 Ada GPU. Cross-host training runs were collected with checkpoint and configuration hashes; the source and raw input receipts remain part of the experiment record.
-
-\subsection{Canonical result files}
-The combined accuracy and cost table is stored as \nolinkurl{results/architecture_study/accuracy_cost_comparison.csv}. The same directory contains per-seed global results, paired differences, regional results, equal-inventory summaries, checkpoint hashes, and all 84 training outcomes. Historical four-model and continuation results remain separately labeled under \nolinkurl{results/historical/}. Dataset audits and inventory support are under \nolinkurl{results/dataset/}. The original evaluation verified input equality, target equality, and exact reconciliation of confusion totals.
-
-The public release preserves the numerical CSVs and checkpoint identities while reorganizing the analysis paths. Its compact configuration describes the common experiment settings; the recorded original configuration hashes still identify the historical trial files. A SHA-256 manifest records the public numerical inputs. Raw checkpoints and complete satellite arrays are excluded from the report package. The public training interface supports fresh comparisons and does not claim exact replay of interrupted historical optimizer trajectories.
-
-\subsection{Rebuilding figures and tables}
-The included \nolinkurl{paper/build_assets.py} reads the public result files and creates the six data-driven table fragments and nine publication figures. The figures are exported as PDF, SVG, and 300 dpi PNG using a consistent blue, green, red, and neutral palette. Numeric tables retain three decimal places for the principal architecture study. The source CSVs retain their original precision.
-
-The rebuild verifies the architecture and seed counts, recomputes each pooled IoU from confusion counts, and checks the three qualitative examples against stored per-patch TP, FP, and FN. Validation-curve receipts record the input CSV hashes. The future hybrid's analytic counts are stored separately with an explicit untrained status. The standalone result validator additionally reconciles all 1,079 regional records and recomputes aggregate and paired metrics. Table and figure reproduction requires no GPU or trained weights; the included vector figures and table fragments also support standalone LaTeX compilation.
+The standard-library validator recomputes metric formulas, regional support totals, seed aggregates, and paired differences. The plotting script rebuilds six LaTeX table fragments and nine figures from the retained records and fixed qualitative examples. Rebuilding the numerical presentation requires neither trained weights nor a GPU; the included vectors and tables also permit standalone LaTeX compilation. A fresh training run tests the published architecture and settings, but does not reproduce interrupted historical optimizer trajectories bit for bit. Detailed commands and these reproduction boundaries are documented in the repository.
 
 \begin{thebibliography}{12}
 \bibitem{sen12}

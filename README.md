@@ -27,7 +27,7 @@ The spatial attention model has the highest mean pooled and equal-inventory IoU.
 
 ## Data and experiment
 
-The harmonized optical detection split contains 4,988 patches from 13 inventories: 3,192 training, 798 validation, and 998 test patches. Inputs have 15 observations, ten Sentinel-2 bands, and one repeated static DEM channel at 128 × 128 pixels and 10 m resolution. The image-only models do not receive acquisition dates, event metadata, or scene-classification labels.
+The harmonized optical detection split contains 4,988 patches from 13 inventories: 3,192 training, 798 validation, and 998 test patches. Inputs have 15 observations, ten Sentinel-2 bands, and one repeated static DEM channel at 128 × 128 pixels on a resampled 10 m grid. The image-only models do not receive acquisition dates, event metadata, or scene-classification labels.
 
 All architecture trials use fresh same-seed initialization, physical batch 16, AdamW with learning rate 0.001 and weight decay 0.01, weighted BCE plus Dice, a 75-epoch ceiling, and validation-IoU early stopping. Checkpoints are selected by validation IoU. Held-out metrics use FP32, batch four, TF32 disabled, and probability strictly greater than 0.5. Pooled and regional results retain the failed trial and separate the supplemental configurations.
 
