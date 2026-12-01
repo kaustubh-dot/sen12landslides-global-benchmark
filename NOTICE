@@ -1,0 +1,29 @@
+Landslide segmentation with temporal attention
+Copyright 2026 Kaustubh Rajesh Upadhya
+
+The experiment code extends the Sen12Landslides implementation by Paul Hoehn
+and collaborators, pinned to commit 590a726d804e9db6b967d0f34e41bbfd8400a1c0:
+https://github.com/PaulH97/Sen12Landslides
+
+The upstream source is acquired separately and is not vendored in this release.
+
+Dataset and qualitative imagery:
+Paul Hoehn, Konrad Heidler, Robert Behling, and Xiao Xiang Zhu,
+"A Spatio-Temporal Dataset for Satellite-Based Landslide Detection,"
+Scientific Data 12, 1772 (2025).
+https://doi.org/10.1038/s41597-025-06167-2
+https://huggingface.co/datasets/paulhoehn/Sen12Landslides
+
+U-TAE and L-TAE:
+Vivien Sainte Fare Garnot and Loic Landrieu.
+https://arxiv.org/abs/2107.07933
+https://arxiv.org/abs/2007.00586
+
+Partial spatial convolution was informed by the FasterNet study:
+Jierun Chen et al., "Run, Don't Walk: Chasing Higher FLOPS for Faster Neural
+Networks," CVPR 2023.
+https://arxiv.org/abs/2303.03667
+
+Additional architecture references appear in the IEEE project report.
+Third-party material remains subject to its original terms. No replacement
+license is asserted for upstream code, data, or imagery.

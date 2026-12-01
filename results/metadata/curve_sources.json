@@ -1,0 +1,62 @@
+[
+  {
+    "source": "results/validation_curves/control/seed_42.csv",
+    "sha256": "f6b5bc63414ea09b66c07bb6e8bf53209fec9ce465322ee75663801f843d7724",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/control/seed_123.csv",
+    "sha256": "435dbed8061d5cfc9d8840d9a2bc3385f5809bcf21fab98f13732af28f5419da",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/control/seed_777.csv",
+    "sha256": "ed79c0740260f453701b535bae1dfafccde1018ff67c77360aff0cb783016a9c",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/context_attention/seed_42.csv",
+    "sha256": "a88cc4aa1b08f875a126279d5395377dc5644d8de23efaefc7633b34794b2135",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/context_attention/seed_123.csv",
+    "sha256": "d2ffe8145be02a76abfc5335df951c25d422c96754d0e1a27b5bfe700ecc913a",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/context_attention/seed_777.csv",
+    "sha256": "b00628d58734f73e5403b2e8fce92c668863efee3f74f00a88e5e293146de910",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/context_dw3/seed_42.csv",
+    "sha256": "8d3386e3a1259ee3bf5aaa740693c017fefc0e2bcc0f2f4776804cef159caa55",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/context_dw3/seed_123.csv",
+    "sha256": "c93ac771e38ccffb104416626b044e2e58d069c46ca0bf46ddbf947d5d72d8dc",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/context_dw3/seed_777.csv",
+    "sha256": "b2be3dc5f2538ed5ae5d6ce7968189410649e30882ffb040495abaf1a53f7b4e",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/early_partial/seed_42.csv",
+    "sha256": "6e3943c22605fcc7a7671f4b3ce24a099ca0cf6815cc53e45eac9875330e7524",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/early_partial/seed_123.csv",
+    "sha256": "079798b6d7b0b8da30a072ffc3cb80a64944dc4badbd9d7e158f26ac20976df2",
+    "epochs": 75
+  },
+  {
+    "source": "results/validation_curves/early_partial/seed_777.csv",
+    "sha256": "8b0a25c71a5f87b55cbd232e363a312d72e63bb2a32671a68b05645a48ee03d1",
+    "epochs": 75
+  }
+]

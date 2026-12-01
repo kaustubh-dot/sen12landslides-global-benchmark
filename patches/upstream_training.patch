@@ -1,0 +1,7 @@
+diff --git a/src/pipeline/train.py b/src/pipeline/train.py
+index 396f946..0674ef8 100755
+--- a/src/pipeline/train.py
++++ b/src/pipeline/train.py
+@@ -22 +22 @@ def main(cfg):
+-        torch.autograd.set_detect_anomaly(True)
++        torch.autograd.set_detect_anomaly(False)

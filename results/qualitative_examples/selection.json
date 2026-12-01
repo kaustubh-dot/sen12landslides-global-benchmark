@@ -1,0 +1,26 @@
+[
+  {
+    "patch_index": 0,
+    "patch_id": "chimanimani_1004",
+    "inventory": "chimanimani",
+    "seed": 42,
+    "frame_one_based": 8,
+    "date": "2019-03-10"
+  },
+  {
+    "patch_index": 152,
+    "patch_id": "hiroshima_1000",
+    "inventory": "hiroshima",
+    "seed": 42,
+    "frame_one_based": 8,
+    "date": "2018-07-01"
+  },
+  {
+    "patch_index": 956,
+    "patch_id": "thrissur_1045",
+    "inventory": "thrissur",
+    "seed": 42,
+    "frame_one_based": 8,
+    "date": "2018-08-12"
+  }
+]

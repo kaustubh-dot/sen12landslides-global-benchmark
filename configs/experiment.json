@@ -1,0 +1,57 @@
+{
+  "model": {
+    "in_channels": 11,
+    "num_classes": 1,
+    "encoder_widths": [
+      64,
+      64,
+      64,
+      128
+    ],
+    "decoder_widths": [
+      32,
+      32,
+      64,
+      128
+    ],
+    "str_conv_k": 4,
+    "str_conv_s": 2,
+    "str_conv_p": 1,
+    "agg_mode": "att_group",
+    "encoder_norm": "group",
+    "n_head": 16,
+    "d_model": 256,
+    "d_k": 4,
+    "encoder": false,
+    "return_maps": false,
+    "pad_value": 0,
+    "padding_mode": "reflect"
+  },
+  "training": {
+    "max_epochs": 75,
+    "batch_size": 16,
+    "num_workers": 8,
+    "precision": "16-mixed",
+    "gradient_clip_val": 1.0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "patience": 20,
+    "min_delta": 0.0001,
+    "pos_weight": 5.0,
+    "dice_w": 0.5,
+    "smooth": 1.0,
+    "threshold": 0.5
+  },
+  "upstream_commit": "590a726d804e9db6b967d0f34e41bbfd8400a1c0",
+  "input_shape": [
+    15,
+    11,
+    128,
+    128
+  ],
+  "split_counts": {
+    "train": 3192,
+    "val": 798,
+    "test": 998
+  }
+}

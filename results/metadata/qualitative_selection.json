@@ -1,0 +1,29 @@
+[
+  {
+    "patch_index": 0,
+    "patch_id": "chimanimani_1004",
+    "inventory": "chimanimani",
+    "seed": 42,
+    "frame_one_based": 8,
+    "date": "2019-03-10",
+    "asset_sha256": "684fd6a013a6f1e500e6d83cd568d9ec891a4fbbf38e867032d0787711ddf819"
+  },
+  {
+    "patch_index": 152,
+    "patch_id": "hiroshima_1000",
+    "inventory": "hiroshima",
+    "seed": 42,
+    "frame_one_based": 8,
+    "date": "2018-07-01",
+    "asset_sha256": "a582f309d3cfed486c33b9d8f2341a44d4867e227248278a056125a652ab67e1"
+  },
+  {
+    "patch_index": 956,
+    "patch_id": "thrissur_1045",
+    "inventory": "thrissur",
+    "seed": 42,
+    "frame_one_based": 8,
+    "date": "2018-08-12",
+    "asset_sha256": "89bc868982a2605ebc0aa3ffd724dfa0bfc0c8fe869e2b5b31597cc6f5499c50"
+  }
+]

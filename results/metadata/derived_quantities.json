@@ -1,0 +1,17 @@
+{
+  "original_new_variants": 25,
+  "original_models_including_control": 26,
+  "supplemental_stabilized_configurations": 2,
+  "all_configurations_including_control": 28,
+  "completed_three_seed_configurations": 27,
+  "successful_checkpoint_evaluations": 83,
+  "planned_original_plus_stabilized_runs": 84,
+  "retained_numerical_failures": 1,
+  "partial_flop_reduction_percent": 47.37120366562885,
+  "partial_latency_reduction_percent": 8.521708469554913,
+  "attention_parameter_increment": 132480,
+  "attention_flop_increment": 0.10066329600000046,
+  "hybrid_analytic_parameters": 1114083,
+  "hybrid_analytic_counted_GFLOPs": 25.053986816,
+  "hybrid_status": "Proposed, untrained; analytic counts assume unchanged bottleneck dimensions and exactly composed modules."
+}

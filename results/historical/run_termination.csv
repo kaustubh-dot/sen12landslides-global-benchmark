@@ -1,0 +1,13 @@
+model,seed,configured_max_epochs,epochs_started,complete_epochs_with_metrics,termination,best_checkpoint_evaluation
+ConvGRU,123,75,65,65,early stopping,completed
+ConvGRU,42,75,37,37,early stopping,completed
+ConvGRU,777,75,46,46,early stopping,completed
+3D U-Net,123,75,75,75,75-epoch limit,completed
+3D U-Net,42,75,75,75,75-epoch limit,completed
+3D U-Net,777,75,75,75,75-epoch limit,completed
+U-ConvLSTM,123,75,37,36,non-finite training logits,completed
+U-ConvLSTM,42,75,27,26,non-finite training logits,completed
+U-ConvLSTM,777,75,37,36,non-finite training logits,completed
+U-TAE,123,75,75,75,75-epoch limit,completed
+U-TAE,42,75,75,75,75-epoch limit,completed
+U-TAE,777,75,75,75,75-epoch limit,completed

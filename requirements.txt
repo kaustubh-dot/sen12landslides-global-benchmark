@@ -1,0 +1,14 @@
+# Python 3.12; the exact training environment is in requirements-lock.txt.
+torch==2.6.0
+torchvision==0.21.0
+lightning==2.6.6
+torchmetrics==1.9.0
+numpy
+pandas
+xarray
+netCDF4
+hydra-core
+omegaconf
+huggingface-hub
+matplotlib
+pillow

@@ -1,0 +1,9 @@
+[project]
+name = "sen12landslides-global-benchmark"
+version = "1.0.0"
+description = "Controlled U-TAE architecture experiments for satellite landslide segmentation"
+requires-python = ">=3.12"
+authors = [{name = "Kaustubh Rajesh Upadhya"}]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,158 @@
+[
+  {
+    "source": "results/architecture_study/accuracy_cost_comparison.csv",
+    "sha256": "cb1d78020d6ec355d1a282c8572891f67ded5bcbbed56a12968fafdf04ecae8b"
+  },
+  {
+    "source": "results/architecture_study/checkpoints.csv",
+    "sha256": "d4c828fe708b0482ad69171c3c475a87f51140d82996c0980b5052b595bc7f67"
+  },
+  {
+    "source": "results/architecture_study/global_runs.csv",
+    "sha256": "a115b78051a17749406bcffecbf77b4d86c0f09010ca009f0807c4f81a97b883"
+  },
+  {
+    "source": "results/architecture_study/global_summary.csv",
+    "sha256": "c65d59512fc8d5b9067d542575cceb9c7e96f2a93dc37f6265f0164800581d16"
+  },
+  {
+    "source": "results/architecture_study/paired_runs.csv",
+    "sha256": "ebdbda2d93fce1907d364b00054027578051476a9314f952ea50f64df1e7df99"
+  },
+  {
+    "source": "results/architecture_study/paired_summary.csv",
+    "sha256": "7205df16c3e7c9b7a8cf6ad024fc5742a7c2da1cb4aebf5e0ef6d45b71d9035a"
+  },
+  {
+    "source": "results/architecture_study/regional_macro_runs.csv",
+    "sha256": "d967c2668c2bc87f59f46dae89a99e8446108c4ecac8d695d58585cb266aeb8a"
+  },
+  {
+    "source": "results/architecture_study/regional_macro_summary.csv",
+    "sha256": "389db00b99f7dc043e75f2cf1312bbb211277fa7c92a25ca173f238f6f65828f"
+  },
+  {
+    "source": "results/architecture_study/regional_runs.csv",
+    "sha256": "6fa9079ed2d353123a78a949051642341b168371c5fe28a72c1c788b78bb2429"
+  },
+  {
+    "source": "results/architecture_study/regional_summary.csv",
+    "sha256": "f3cfaa7f57ace115bbbc13e29fe2c415588c4adb9ab072ea6c216b26e807da6e"
+  },
+  {
+    "source": "results/architecture_study/stabilized_head_count_pairs.csv",
+    "sha256": "2d43615afb626a8969b36ba70d32bdcafbc288c0c93d1fd2a042ae1464ecbabe"
+  },
+  {
+    "source": "results/architecture_study/training_outcomes.csv",
+    "sha256": "f43d2e466748d1f50ab29c8bf6502af5e4d9a994a565d644a5606314ef0696c6"
+  },
+  {
+    "source": "results/dataset/integrity.csv",
+    "sha256": "f23ddaa717c6ae1973733115a4f6ddab996eb23ae8d4ed9ab9283bae4d18a459"
+  },
+  {
+    "source": "results/dataset/inventories.csv",
+    "sha256": "d413ea7977efc290e9ceaae827e782c825b65f88ba65c6550e7203e5295bc7f4"
+  },
+  {
+    "source": "results/dataset/splits.csv",
+    "sha256": "0bf5b06bbea15b3bbcd75493384efd921d18419e733be0a89a50c7f7745a79e7"
+  },
+  {
+    "source": "results/historical/all_runs_results.csv",
+    "sha256": "e0bd0ea7f736fb515e7583385a1185c87c300b5a55cbb06fa8b57f5031e0b7a6"
+  },
+  {
+    "source": "results/historical/benchmark_summary.csv",
+    "sha256": "c4bfbb8d4c2f2394016fc368cae78914f7a9cb45f119356f7ea078b523b936b6"
+  },
+  {
+    "source": "results/historical/bf16_continuation_outcomes.csv",
+    "sha256": "4419b7869b5fcf4275bd962b1a621979133d60ce9950d1f37066297ea827533c"
+  },
+  {
+    "source": "results/historical/continuation_outcomes.csv",
+    "sha256": "ebef7c0b4a08a6227e8e215bfe36e15807e70fcb74925b3c1e2de8bb056e6c06"
+  },
+  {
+    "source": "results/historical/final_global_runs.csv",
+    "sha256": "e9c58ddff538f5ba9697c640f77ce3042a2b12f4bb143179dd486d977b7efbd2"
+  },
+  {
+    "source": "results/historical/final_global_summary.csv",
+    "sha256": "b641041a47a08515551eac2012d1a453bc7386f9d04ad3ccfbd64a765b097068"
+  },
+  {
+    "source": "results/historical/final_regional_macro_runs.csv",
+    "sha256": "ffb330b4efdbf942ee561d3320d3193b77dd80223863cb601ede8f02295ecc3e"
+  },
+  {
+    "source": "results/historical/final_regional_macro_summary.csv",
+    "sha256": "7a76c1505bb0d4fd4a53b59d49555a52d167791cb51ed6350ce4641c2410aa34"
+  },
+  {
+    "source": "results/historical/final_regional_runs.csv",
+    "sha256": "8293a2ea35883693d505f901f8cac550703c9e871e46976808e414e2ead49a72"
+  },
+  {
+    "source": "results/historical/final_regional_summary.csv",
+    "sha256": "2944cae957e49bddb89da88499a2d90077b5ecd0e532b57b1a369e73d160d74c"
+  },
+  {
+    "source": "results/historical/model_complexity.csv",
+    "sha256": "ddd881907c341ff485e5ce8a5bdfc3b3d9e2245746210c0b49b872145702f282"
+  },
+  {
+    "source": "results/historical/run_termination.csv",
+    "sha256": "762195a3ccc2801659f92f60023a9054397f41466c4efef1d1a06308c4328ebc"
+  },
+  {
+    "source": "results/validation_curves/context_attention/seed_123.csv",
+    "sha256": "d2ffe8145be02a76abfc5335df951c25d422c96754d0e1a27b5bfe700ecc913a"
+  },
+  {
+    "source": "results/validation_curves/context_attention/seed_42.csv",
+    "sha256": "a88cc4aa1b08f875a126279d5395377dc5644d8de23efaefc7633b34794b2135"
+  },
+  {
+    "source": "results/validation_curves/context_attention/seed_777.csv",
+    "sha256": "b00628d58734f73e5403b2e8fce92c668863efee3f74f00a88e5e293146de910"
+  },
+  {
+    "source": "results/validation_curves/context_dw3/seed_123.csv",
+    "sha256": "c93ac771e38ccffb104416626b044e2e58d069c46ca0bf46ddbf947d5d72d8dc"
+  },
+  {
+    "source": "results/validation_curves/context_dw3/seed_42.csv",
+    "sha256": "8d3386e3a1259ee3bf5aaa740693c017fefc0e2bcc0f2f4776804cef159caa55"
+  },
+  {
+    "source": "results/validation_curves/context_dw3/seed_777.csv",
+    "sha256": "b2be3dc5f2538ed5ae5d6ce7968189410649e30882ffb040495abaf1a53f7b4e"
+  },
+  {
+    "source": "results/validation_curves/control/seed_123.csv",
+    "sha256": "435dbed8061d5cfc9d8840d9a2bc3385f5809bcf21fab98f13732af28f5419da"
+  },
+  {
+    "source": "results/validation_curves/control/seed_42.csv",
+    "sha256": "f6b5bc63414ea09b66c07bb6e8bf53209fec9ce465322ee75663801f843d7724"
+  },
+  {
+    "source": "results/validation_curves/control/seed_777.csv",
+    "sha256": "ed79c0740260f453701b535bae1dfafccde1018ff67c77360aff0cb783016a9c"
+  },
+  {
+    "source": "results/validation_curves/early_partial/seed_123.csv",
+    "sha256": "079798b6d7b0b8da30a072ffc3cb80a64944dc4badbd9d7e158f26ac20976df2"
+  },
+  {
+    "source": "results/validation_curves/early_partial/seed_42.csv",
+    "sha256": "6e3943c22605fcc7a7671f4b3ce24a099ca0cf6815cc53e45eac9875330e7524"
+  },
+  {
+    "source": "results/validation_curves/early_partial/seed_777.csv",
+    "sha256": "8b0a25c71a5f87b55cbd232e363a312d72e63bb2a32671a68b05645a48ee03d1"
+  }
+]

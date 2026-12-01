@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this repository and the original dataset and architecture papers when using these experiments."
+title: "Temporal Attention for Landslide Segmentation: A Study of U-TAE Accuracy and Efficiency"
+type: software
+authors:
+  - family-names: Upadhya
+    given-names: Kaustubh Rajesh
+repository-code: "https://github.com/kaustubh-dot/sen12landslides-global-benchmark"
+url: "https://github.com/kaustubh-dot/sen12landslides-global-benchmark"
+keywords:
+  - landslide segmentation
+  - satellite image time series
+  - temporal attention
+  - Sentinel-2

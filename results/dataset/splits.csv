@@ -1,0 +1,5 @@
+split,sample_count,sample_percentage,total_pixels,landslide_pixels,positive_pixel_ratio,unique_regions,region_summary
+train,3192,63.99%,52297728,2000809,3.8258%,13,italy:1153; kyrgyzstan1:448; newzealand:342; dominicamaria:224; chimanimani:223
+val,798,16.00%,13074432,490835,3.7542%,13,italy:288; kyrgyzstan1:112; newzealand:86; dominicamaria:56; chimanimani:55
+test,998,20.01%,16351232,604208,3.6952%,13,italy:361; kyrgyzstan1:141; newzealand:107; chimanimani:71; dominicamaria:69
+total,4988,100.00%,81723392,3095852,3.7882%,13,All 13 active regions
