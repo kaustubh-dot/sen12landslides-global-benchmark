@@ -1,12 +1,18 @@
-# Landslide segmentation with temporal attention
+# Landslide detection and prediction using multimodal fusion
 
-Code, results, and paper sources for a controlled U-TAE architecture study on the Sentinel-2 + DEM task of Sen12Landslides.
+B.Tech. project code, results, and report. The completed experiments address landslide detection using Sentinel-2 optical time series and a digital elevation model (DEM) from Sen12Landslides. The broader project includes multimodal fusion and future-event prediction; radar-inclusive fusion and forecasting remain to be evaluated.
 
 Author: Kaustubh Rajesh Upadhya, S20240030379
 
 Mentor: Dr Sumanta Chandra Mishra Sharma
 
 [IEEE project report](paper/report.pdf) · [Experimental protocol](docs/protocol.md) · [Reproduction guide](docs/reproducibility.md) · [Complete results](results/architecture_study/accuracy_cost_comparison.csv)
+
+## Research progression
+
+The project began with landslide detection and prediction using multimodal fusion. Our search for a suitable dataset led to Sen12Landslides, which provides optical imagery, radar observations, terrain, and annotations. We started with the harmonized Sentinel-2 + DEM detection task and compared ConvGRU, U-ConvLSTM, 3D U-Net, and U-TAE. U-TAE's results motivated the controlled architecture study reported here.
+
+The current models use early optical-terrain fusion: the DEM is concatenated with the ten optical bands at each date. The same inputs are used across variants, so the comparison measures architecture effects rather than an isolated modality contribution. The next architecture will combine the partial encoder and spatial bottleneck attention before extending the study to broader fusion and a separately defined prediction task.
 
 ## Main findings
 
@@ -27,7 +33,7 @@ The spatial attention model has the highest mean pooled and equal-inventory IoU.
 
 ## Data and experiment
 
-The harmonized optical detection split contains 4,988 patches from 13 inventories: 3,192 training, 798 validation, and 998 test patches. Inputs have 15 observations, ten Sentinel-2 bands, and one repeated static DEM channel at 128 × 128 pixels on a resampled 10 m grid. The image-only models do not receive acquisition dates, event metadata, or scene-classification labels.
+The harmonized optical detection split contains 4,988 patches from 13 inventories: 3,192 training, 798 validation, and 998 test patches. Inputs have 15 observations, ten Sentinel-2 bands, and one repeated static DEM channel at 128 × 128 pixels on a resampled 10 m grid. The optical-terrain models do not receive acquisition dates, event metadata, or scene-classification labels.
 
 All architecture trials use fresh same-seed initialization, physical batch 16, AdamW with learning rate 0.001 and weight decay 0.01, weighted BCE plus Dice, a 75-epoch ceiling, and validation-IoU early stopping. Checkpoints are selected by validation IoU. Held-out metrics use FP32, batch four, TF32 disabled, and probability strictly greater than 0.5. Pooled and regional results retain the failed trial and separate the supplemental configurations.
 

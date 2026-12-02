@@ -1,5 +1,8 @@
 IEEE project report
 
+Landslide Detection and Prediction Using Multimodal Fusion
+U-TAE Experiments on Sen12Landslides
+
 Author: Kaustubh Rajesh Upadhya
 Student ID: S20240030379
 Mentor: Dr Sumanta Chandra Mishra Sharma
