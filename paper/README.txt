@@ -4,7 +4,7 @@ Landslide Detection and Prediction Using Multimodal Fusion
 U-TAE Experiments on Sen12Landslides
 
 Author: Kaustubh Rajesh Upadhya
-Student ID: S20240030379
+Student Roll: S20240030379
 Mentor: Dr Sumanta Chandra Mishra Sharma
 
 report.tex uses the IEEEtran conference class on A4 paper. The bibliography
